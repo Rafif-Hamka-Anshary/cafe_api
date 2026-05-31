@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cafe APP</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="vendor/supabase.min.js"></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="main-header">
+      <div>
+        <p class="eyebrow">Cafe APP</p>
+        <h1>Dashboard Kasir</h1>
+        <p class="subtitle">Akses cepat untuk Kasir, Produk, Kategori, dan Riwayat transaksi.</p>
+      </div>
+    </header>
+
+    <main>
+      <section id="login-section" class="card form-card">
+        <h2>Login / Daftar</h2>
+        <div id="login-message" class="message"></div>
+        <form id="login-form">
+          <label for="email">Email</label>
+          <input id="email" type="email" required placeholder="nama@domain.com" />
+
+          <label for="password">Password</label>
+          <input id="password" type="password" required placeholder="Masukkan password" />
+
+          <div class="button-row">
+            <button type="submit">Masuk</button>
+            <button id="signup-button" type="button" class="secondary">Daftar</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="app-section" class="hidden">
+        <div class="app-header">
+          <div>
+            <p class="eyebrow">Selamat datang</p>
+            <h2>Panel Kasir</h2>
+            <p id="user-email"></p>
+          </div>
+          <button id="signout-button" class="button secondary">Logout</button>
+        </div>
+
+        <nav class="nav-bar">
+          <button class="menu-button active" data-panel="cashier-panel">Kasir</button>
+          <button class="menu-button" data-panel="product-panel">Produk</button>
+          <button class="menu-button" data-panel="category-panel">Kategori</button>
+          <button class="menu-button" data-panel="history-panel">Riwayat</button>
+          <button class="menu-button" data-panel="account-panel">Akun</button>
+        </nav>
+
+        <div id="app-message" class="message"></div>
+
+        <div id="cashier-panel" class="panel">
+          <div class="panel-grid">
+            <div class="card">
+              <h3>Kasir</h3>
+              <label for="product-selector">Pilih Produk</label>
+              <select id="product-selector"></select>
+              <button id="add-cart-button" class="button">Tambah ke Cart</button>
+
+              <div class="table-wrapper small">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Produk</th>
+                      <th>Qty</th>
+                      <th>Subtotal</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="cart-body"></tbody>
+                </table>
+              </div>
+
+              <div class="cart-footer">
+                <strong>Total: <span id="cart-total">Rp 0</span></strong>
+                <button id="checkout-button" class="button">Bayar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="product-panel" class="panel hidden">
+          <div class="panel-grid">
+            <div class="card">
+              <h3>Tambah / Ubah Produk</h3>
+              <form id="product-form">
+                <input id="product-id" type="hidden" />
+                <label for="product-name">Nama Produk</label>
+                <input id="product-name" type="text" required placeholder="Cappuccino" />
+
+                <label for="product-category">Kategori</label>
+                <select id="product-category" required></select>
+
+                <label for="product-price">Harga</label>
+                <input id="product-price" type="number" required placeholder="25000" min="0" />
+
+                <label for="product-stock">Stok (opsional)</label>
+                <input id="product-stock" type="number" placeholder="10" min="0" />
+
+                <div class="button-row">
+                  <button type="submit" id="product-save-button">Simpan</button>
+                  <button type="button" id="product-cancel-button" class="secondary hidden">Batal</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <h3>Daftar Produk</h3>
+              <div class="table-wrapper">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Produk</th>
+                      <th>Kategori</th>
+                      <th>Harga</th>
+                      <th>Stok</th>
+                      <th>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="product-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="category-panel" class="panel hidden">
+          <div class="panel-grid">
+            <div class="card">
+              <h3>Tambah / Ubah Kategori</h3>
+              <form id="category-form">
+                <input id="category-id" type="hidden" />
+                <label for="category-name">Nama Kategori</label>
+                <input id="category-name" type="text" required placeholder="Minuman" />
+
+                <div class="button-row">
+                  <button type="submit" id="category-save-button">Simpan</button>
+                  <button type="button" id="category-cancel-button" class="secondary hidden">Batal</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <h3>Daftar Kategori</h3>
+              <div class="table-wrapper">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Kategori</th>
+                      <th>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="category-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="history-panel" class="panel hidden">
+          <div class="card">
+            <h3>Riwayat Transaksi</h3>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Tanggal</th>
+                    <th>Total</th>
+                    <th>Pelanggan</th>
+                  </tr>
+                </thead>
+                <tbody id="transaction-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="account-panel" class="panel hidden">
+          <div class="card">
+            <h3>Akun</h3>
+            <p>Anda masuk sebagai:</p>
+            <p class="account-email" id="account-email"></p>
+            <p class="help-text">Gunakan menu di atas untuk beralih antara Kasir, Produk, Kategori, dan Riwayat.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
